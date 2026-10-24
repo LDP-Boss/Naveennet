@@ -114,15 +114,15 @@ the browser/app fully closed. To turn this on:
 If you ever see "Push notifications aren't configured yet" in Admin, it
 means the VAPID env vars above aren't set.
 
-## 6. Payment gateway setup (optional but recommended)
+## 6. Manual UPI payments (no payment gateway)
 
-This lets customers pay online and the job gets marked "paid" automatically
-— no manual step, and you get a push notification the instant it happens.
+Customers can tap **Pay via UPI app** to open their installed UPI app with the shop UPI ID, amount, and service note prefilled. They can also scan the QR code. After paying, they tap **I've paid — request verification**. This only alerts the owner; it does not mark the payment paid. The owner must check the actual credit in the bank/UPI app and then tap **Confirm payment received** in Admin.
 
-1. Sign up at https://dashboard.razorpay.com (free, no monthly fee; UPI
-   payments carry 0% platform fee under RBI's rules). Complete their KYC —
-   for an individual/proprietorship this is usually PAN + bank account +
-   Aadhaar, and can be same-day.
+No payment gateway account or gateway API keys are needed for this flow. UPI apps may vary in how they handle app links. If the link does not open, customers can scan the QR code or copy the UPI ID.
+
+For an existing Supabase database, run supabase/migration_payment_claim.sql once in the Supabase SQL Editor before deploying this version. It adds one nullable column without deleting existing data. For a brand-new database, supabase/schema.sql already includes the column.
+
+The Razorpay API routes remain in the repository but are no longer used by the customer payment screen.
 2. While KYC is pending, you can still test everything in **Test Mode**
    (toggle top-right of the dashboard) — it gives you separate test API keys
    and lets you simulate payments with no real money.
@@ -212,8 +212,7 @@ write only).
   before — nothing breaks. See "Payment gateway setup" below.
 - **Payments** — UPI QR code (scan to pay via any UPI
   app) or "Pay at Counter". Every task stores `payment_method`,
-  `payment_status`, and `payment_amount`; the owner can toggle paid/unpaid
-  from the dashboard.
+  `payment_status`, `payment_amount`, and `payment_claimed_at`; customer payment claims remain unconfirmed until the owner verifies them.
 - **Services** — animated cards with hover-to-reveal description, an
   estimated-completion-time badge, and live price, editable from the owner
   dashboard.
