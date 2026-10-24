@@ -20,7 +20,7 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
   });
   // Chrome on Android can handle an intent:// URI more reliably for external UPI apps.
   // Keep the QR code on the standard upi:// link for UPI scanner compatibility.
-  const upiAppLink = upiLink.replace(/^upi:\/\//, "intent://") + "#Intent;scheme=upi;end";
+  const upiAppLink = upiLink.replace(/^upi:\/\//, "intent://") + "#Intent;scheme=upi;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end";
 
   async function copyUpi() {
     try {
