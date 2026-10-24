@@ -6,7 +6,7 @@ import { QrCode, Wallet, Copy, Check, Loader2, Smartphone, ShieldCheck } from "l
 import { buildUpiLink } from "@/lib/business";
 import { useShopSettings } from "@/components/SettingsProvider";
 
-export default function PaymentSection({ amount, serviceName, method, onMethodChange, taskId, paymentClaimedAt, onPaymentClaimed }) {
+export default function PaymentSection({ amount, serviceName, method, onMethodChange, taskId, taskToken, paymentClaimedAt, onPaymentClaimed }) {
   const { settings } = useShopSettings();
   const [copied, setCopied] = useState(false);
   const [claiming, setClaiming] = useState(false);
@@ -16,7 +16,9 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
     upiId: settings.upiId,
     businessName: settings.name,
     amount,
-    note: taskId ? (serviceName || settings.name) + " " + taskId.slice(0, 8) : (serviceName || settings.name),
+    // Keep the recognizable request token first; UPI note fields are commonly limited to ~50 chars.
+    note: (taskToken ? `${taskToken} | ` : "") + (serviceName || settings.name),
+
   });
   // Keep the QR for scanning, with a separate button to launch a UPI app
   // using the same receiver details and prefilled amount.
