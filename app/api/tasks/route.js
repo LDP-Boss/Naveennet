@@ -56,13 +56,29 @@ export async function POST(request) {
       );
     }
 
+    // The database sequence guarantees uniqueness. Add the request date and
+    // a short service code so the token is easier to recognize and reference.
     const { data: tokenData, error: tokenErr } = await sb.rpc("next_task_token");
     if (tokenErr) throw tokenErr;
+    const sequence = String(tokenData).match(/\\d+/)?.[0];
+    if (!sequence) throw new Error("Could not generate a unique request number.");
+    const dateCode = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const serviceWords = service.name
+      .normalize("NFKD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .split(/[^a-zA-Z0-9]+/)
+      .filter(Boolean);
+    const serviceCode = (
+      serviceWords.length > 1
+        ? serviceWords.map((word) => word[0]).join("")
+        : (serviceWords[0] || "JOB").slice(0, 4)
+    ).toUpperCase().slice(0, 6) || "JOB";
+    const taskToken = `NNC-${dateCode}-${sequence.padStart(4, "0")}-${serviceCode}`;
 
     const { data: task, error: insertErr } = await sb
       .from("tasks")
       .insert({
-        token: tokenData,
+        token: taskToken,
         customer_name: customerName,
         phone,
         service: service.name,
