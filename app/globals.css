@@ -70,3 +70,15 @@ body {
   background: var(--nnc-line);
   border-radius: 8px;
 }
+
+
+/* On phones, use direct UPI app payment instead of showing a QR code. */
+@media (max-width: 640px) {
+  .nnc-upi-qr {
+    display: none !important;
+  }
+
+  .nnc-upi-payment-panel {
+    padding: 14px !important;
+  }
+}
