@@ -142,7 +142,7 @@ keep in sync.
 | Table | Purpose |
 |---|---|
 | `services` | Price list: `name`, `description`, `eta_text`, `price`, `online_enabled`. |
-| `tasks` | Customer job requests: status (`pending`/`accepted`/`denied`/`completed`) plus `payment_method` (`upi`/`counter`), `payment_status` (`unpaid`/`paid`), `payment_amount`, and `razorpay_order_id`/`razorpay_payment_id` (set automatically when a customer pays online). |
+| `tasks` | Customer job requests: status (`pending`/`accepted`/`denied`/`completed`) plus `payment_method` (`upi`/`counter`), `payment_status` (`unpaid`/`paid`), `payment_amount`, `payment_claimed_at`, and optional legacy Razorpay order/payment IDs. |
 | `admin_auth` | Single row holding the owner's hashed password. |
 | `pamphlets` | Homepage slideshow images: `image_url`, `caption`, `sort_order`, `active`. |
 | `notices` | Homepage/download documents: `title`, `file_url`, `file_name`, `file_type`, `active`. Document/file based only — there is no separate free-text notice type. |
