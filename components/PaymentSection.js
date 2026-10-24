@@ -18,8 +18,8 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
     amount,
     note: taskId ? (serviceName || settings.name) + " " + taskId.slice(0, 8) : (serviceName || settings.name),
   });
-  // Chrome on Android can handle an intent:// URI more reliably for external UPI apps.
-  // Keep the QR code on the standard upi:// link for UPI scanner compatibility.
+  // Mobile users should launch a UPI app with receiver and amount prefilled.
+  // Desktop keeps the QR available for scanning with a phone.
   const upiAppLink = upiLink.replace(/^upi:\/\//, "intent://") + "#Intent;scheme=upi;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end";
 
   async function copyUpi() {
@@ -74,8 +74,8 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
       <AnimatePresence initial={false} mode="wait">
         {method === "upi" ? (
           <motion.div key="upi" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2 }} style={{ overflow: "hidden" }}>
-            <div style={{ background: "#fff", border: "1px solid var(--nnc-line)", borderRadius: 10, padding: 16, textAlign: "center" }}>
-              <div style={{ display: "inline-block", padding: 10, background: "#fff", borderRadius: 8 }}>
+            <div className="nnc-upi-payment-panel" style={{ background: "#fff", border: "1px solid var(--nnc-line)", borderRadius: 10, padding: 16, textAlign: "center" }}>
+              <div className="nnc-upi-qr" style={{ display: "inline-block", padding: 10, background: "#fff", borderRadius: 8 }}>
                 <QRCodeSVG value={upiLink} size={148} bgColor="#ffffff" fgColor="#22262B" level="M" />
               </div>
               <div className="font-mono" style={{ marginTop: 10, fontSize: 13.5, fontWeight: 700 }}>{settings.upiId}</div>
