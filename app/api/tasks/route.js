@@ -59,19 +59,19 @@ export async function POST(request) {
     // Short customer-friendly token: name prefix + last four phone digits + service code.
     const nameCode = customerName
       .normalize("NFKD")
-      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-zA-Z]/g, "")
       .slice(0, 2)
       .toUpperCase()
       .padEnd(2, "X");
-    const phoneDigits = phone.replace(/\\D/g, "");
+    const phoneDigits = phone.replace(/\D/g, "");
     if (phoneDigits.length < 4) {
       return NextResponse.json({ error: "Please enter a valid phone number." }, { status: 400 });
     }
     const phoneCode = phoneDigits.slice(-4);
     const serviceWords = service.name
       .normalize("NFKD")
-      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .split(/[^a-zA-Z0-9]+/)
       .filter(Boolean);
     const serviceCode = (
