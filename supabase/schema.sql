@@ -105,6 +105,7 @@ create table tasks (
   payment_status text not null default 'unpaid'
     check (payment_status in ('unpaid', 'paid')),
   payment_amount numeric not null default 0 check (payment_amount >= 0),
+  payment_claimed_at timestamptz,
   razorpay_order_id text,
   razorpay_payment_id text,
   created_at timestamptz not null default now(),
