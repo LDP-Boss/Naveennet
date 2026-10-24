@@ -37,6 +37,7 @@ export default function TaskTicket({ task, adminControls, onUpdateStatus, onUpda
   const paymentMethod = task.payment_method || "counter";
   const paymentStatus = task.payment_status || "unpaid";
   const isPaid = paymentStatus === "paid";
+  const paymentClaimed = Boolean(task.payment_claimed_at) && !isPaid;
 
   return (
     <motion.div
@@ -82,7 +83,7 @@ export default function TaskTicket({ task, adminControls, onUpdateStatus, onUpda
             background: isPaid ? "var(--nnc-seal-soft)" : "var(--nnc-gold-soft)",
           }}
         >
-          <IndianRupee size={10} /> {isPaid ? "Paid" : "Unpaid"}
+          <IndianRupee size={10} /> {isPaid ? "Paid" : paymentClaimed ? "Payment claimed — verify" : "Unpaid"}
           {task.payment_amount > 0 ? ` · ₹${task.payment_amount}` : ""}
         </span>
         <span
@@ -164,7 +165,7 @@ export default function TaskTicket({ task, adminControls, onUpdateStatus, onUpda
             className="nnc-focus"
             style={actionStyle(isPaid ? "var(--nnc-ink-soft)" : "var(--nnc-gold)", true)}
           >
-            <IndianRupee size={13} /> Mark {isPaid ? "unpaid" : "paid"}
+            <IndianRupee size={13} /> {isPaid ? "Mark unpaid" : paymentClaimed ? "Confirm payment received" : "Mark paid"}
           </button>
         )}
         {adminControls && (
