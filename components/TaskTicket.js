@@ -23,7 +23,7 @@ function fmtTime(ts) {
 export default function TaskTicket({ task, adminControls, onUpdateStatus, onUpdatePayment, onDelete, etaText, showTimeline }) {
   const { settings } = useShopSettings();
   const meta = STATUS_META[task.status] || STATUS_META.pending;
-  const customerPhoneDigits = (task.phone || "").replace(/\\D/g, "");
+  const customerPhoneDigits = (task.phone || "").replace(/\D/g, "");
   const whatsappNumber = adminControls
     ? (customerPhoneDigits.length === 10 ? `91${customerPhoneDigits}` : customerPhoneDigits)
     : settings.whatsappNumber;
