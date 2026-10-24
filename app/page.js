@@ -210,6 +210,7 @@ export default function HomePage() {
                     method="upi"
                     onMethodChange={() => {}}
                     taskId={confirmTask.id}
+                    taskToken={confirmTask.token}
                     paymentClaimedAt={confirmTask.payment_claimed_at}
                     onPaymentClaimed={(updatedTask) => setConfirmTask((prev) => ({ ...prev, ...updatedTask }))}
                   />
