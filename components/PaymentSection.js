@@ -78,7 +78,7 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
               <div className="nnc-upi-qr" style={{ display: "inline-block", padding: 10, background: "#fff", borderRadius: 8 }}>
                 <QRCodeSVG value={upiLink} size={148} bgColor="#ffffff" fgColor="#22262B" level="M" />
               </div>
-              {taskId && amount > 0 && (
+              {amount > 0 && (
                 <a href={upiAppLink} className="nnc-focus" style={{ ...buttonStyle, marginTop: 12, background: "var(--nnc-gold)", color: "var(--nnc-ink)", textDecoration: "none", boxSizing: "border-box" }}>
                   <Smartphone size={16} /> Redirect to UPI App — ₹{amount}
                 </a>
