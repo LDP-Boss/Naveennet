@@ -204,12 +204,7 @@ write only).
   every new job request, even if the app/browser is fully closed or the
   phone is locked. Requires a one-time setup — see "Push notifications
   setup" below.
-- **Automatic payment confirmation** — customers can tap "Pay Now" to pay
-  via UPI/cards/netbanking through Razorpay, and the job is marked "paid"
-  automatically the moment payment completes — no manual step, and the
-  owner gets a push notification the instant it happens. If Razorpay isn't
-  set up, customers still see the manual QR / pay-at-counter options like
-  before — nothing breaks. See "Payment gateway setup" below.
+- **Manual UPI payments** — customers can open their UPI app from the request screen, pay the configured UPI ID, then request verification. The owner gets a push alert and must check the actual credit before marking the request paid. The customer button never marks a payment paid by itself.
 - **Payments** — UPI QR code (scan to pay via any UPI
   app) or "Pay at Counter". Every task stores `payment_method`,
   `payment_status`, `payment_amount`, and `payment_claimed_at`; customer payment claims remain unconfirmed until the owner verifies them.
