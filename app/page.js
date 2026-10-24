@@ -179,7 +179,7 @@ export default function HomePage() {
                     background: "var(--nnc-gold-soft)",
                   }}
                 >
-                  <IndianRupee size={11} /> {confirmTask.payment_status === "paid" ? "Paid" : "Payment pending"}
+                  <IndianRupee size={11} /> {confirmTask.payment_status === "paid" ? "Paid" : confirmTask.payment_claimed_at ? "Payment verification pending" : "Payment pending"}
                   {confirmTask.payment_amount > 0 ? ` · ₹${confirmTask.payment_amount}` : ""} ·{" "}
                   {confirmTask.payment_method === "upi" ? "UPI" : "Pay at counter"}
                 </span>
@@ -210,7 +210,8 @@ export default function HomePage() {
                     method="upi"
                     onMethodChange={() => {}}
                     taskId={confirmTask.id}
-                    onPaid={(updatedTask) => setConfirmTask((prev) => ({ ...prev, ...updatedTask }))}
+                    paymentClaimedAt={confirmTask.payment_claimed_at}
+                    onPaymentClaimed={(updatedTask) => setConfirmTask((prev) => ({ ...prev, ...updatedTask }))}
                   />
                 </div>
               )}
