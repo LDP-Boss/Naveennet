@@ -17,7 +17,7 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
     businessName: settings.name,
     amount,
     // Keep the recognizable request token first; UPI note fields are commonly limited to ~50 chars.
-    note: (taskToken ? `${taskToken} | ` : "") + (serviceName || settings.name),
+    note: ((taskToken ? `${taskToken} | ` : "") + (serviceName || settings.name)).slice(0, 50),
 
   });
   // Keep the QR for scanning, with a separate button to launch a UPI app
