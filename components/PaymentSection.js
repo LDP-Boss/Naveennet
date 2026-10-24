@@ -18,8 +18,8 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
     amount,
     note: taskId ? (serviceName || settings.name) + " " + taskId.slice(0, 8) : (serviceName || settings.name),
   });
-  // Mobile users should launch a UPI app with receiver and amount prefilled.
-  // Desktop keeps the QR available for scanning with a phone.
+  // Keep the QR for scanning, with a separate button to launch a UPI app
+  // using the same receiver details and prefilled amount.
   const upiAppLink = upiLink.replace(/^upi:\/\//, "intent://") + "#Intent;scheme=upi;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end";
 
   async function copyUpi() {
@@ -78,6 +78,11 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
               <div className="nnc-upi-qr" style={{ display: "inline-block", padding: 10, background: "#fff", borderRadius: 8 }}>
                 <QRCodeSVG value={upiLink} size={148} bgColor="#ffffff" fgColor="#22262B" level="M" />
               </div>
+              {taskId && amount > 0 && (
+                <a href={upiAppLink} className="nnc-focus" style={{ ...buttonStyle, marginTop: 12, background: "var(--nnc-gold)", color: "var(--nnc-ink)", textDecoration: "none", boxSizing: "border-box" }}>
+                  <Smartphone size={16} /> Redirect to UPI App — ₹{amount}
+                </a>
+              )}
               <div className="font-mono" style={{ marginTop: 10, fontSize: 13.5, fontWeight: 700 }}>{settings.upiId}</div>
               {amount > 0 && <div className="font-mono" style={{ fontSize: 14, color: "var(--nnc-seal)", fontWeight: 700, marginTop: 2 }}>₹{amount}</div>}
 
@@ -87,9 +92,6 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
 
               {taskId && amount > 0 && (
                 <div style={{ marginTop: 14, display: "grid", gap: 9 }}>
-                  <a href={upiAppLink} className="nnc-focus" style={{ ...buttonStyle, background: "var(--nnc-gold)", color: "var(--nnc-ink)", textDecoration: "none", boxSizing: "border-box" }}>
-                    <Smartphone size={16} /> Pay ₹{amount} via UPI app
-                  </a>
                   {claimed ? (
                     <div style={{ border: "1px solid var(--nnc-seal)", background: "var(--nnc-seal-soft)", color: "var(--nnc-seal)", borderRadius: 8, padding: "11px 12px", fontSize: 12.5, fontWeight: 700 }}>
                       <Check size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: 5 }} />
