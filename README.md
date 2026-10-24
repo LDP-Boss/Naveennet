@@ -123,34 +123,6 @@ No payment gateway account or gateway API keys are needed for this flow. UPI app
 For an existing Supabase database, run supabase/migration_payment_claim.sql once in the Supabase SQL Editor before deploying this version. It adds one nullable column without deleting existing data. For a brand-new database, supabase/schema.sql already includes the column.
 
 The Razorpay API routes remain in the repository but are no longer used by the customer payment screen.
-2. While KYC is pending, you can still test everything in **Test Mode**
-   (toggle top-right of the dashboard) — it gives you separate test API keys
-   and lets you simulate payments with no real money.
-3. Go to **Settings → API Keys** → generate a key pair. Put them in your env:
-   ```
-   RAZORPAY_KEY_ID=rzp_test_xxxxxxxx   (or rzp_live_xxxxxxxx once you go live)
-   RAZORPAY_KEY_SECRET=xxxxxxxxxxxxxxxx
-   ```
-4. Go to **Settings → Webhooks → Add New Webhook**:
-   - Webhook URL: `https://your-deployed-domain.com/api/webhooks/razorpay`
-   - Active events: check **`payment.captured`**
-   - Set a secret (any random string) — put it in your env as:
-     ```
-     RAZORPAY_WEBHOOK_SECRET=xxxxxxxxxxxxxxxx
-     ```
-5. Redeploy with these env vars set. A "Pay Now" button will now appear on
-   the customer's job confirmation screen.
-6. Test it: submit a job request as a customer → tap "Pay Now" → complete a
-   test payment (in Test Mode, Razorpay gives you dummy card/UPI details to
-   use) → confirm the job flips to "Paid" in Admin within a couple of
-   seconds, and the owner's device gets a push notification.
-7. When ready for real payments, switch the dashboard out of Test Mode and
-   swap in your live API keys (`rzp_live_...`) and a live-mode webhook.
-
-If `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` aren't set, "Pay Now" simply
-doesn't appear — customers just see the existing manual QR / pay-at-counter
-flow, exactly as before.
-
 ## 7. Installing as an app (PWA)
 
 No setup needed — this works automatically once deployed over HTTPS:
