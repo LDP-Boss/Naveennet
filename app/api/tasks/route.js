@@ -60,12 +60,12 @@ export async function POST(request) {
     // a short service code so the token is easier to recognize and reference.
     const { data: tokenData, error: tokenErr } = await sb.rpc("next_task_token");
     if (tokenErr) throw tokenErr;
-    const sequence = String(tokenData).match(/\\d+/)?.[0];
+    const sequence = String(tokenData).match(/\d+/)?.[0];
     if (!sequence) throw new Error("Could not generate a unique request number.");
     const dateCode = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     const serviceWords = service.name
       .normalize("NFKD")
-      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .split(/[^a-zA-Z0-9]+/)
       .filter(Boolean);
     const serviceCode = (
