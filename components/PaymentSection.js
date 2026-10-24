@@ -18,6 +18,9 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
     amount,
     note: taskId ? (serviceName || settings.name) + " " + taskId.slice(0, 8) : (serviceName || settings.name),
   });
+  // Chrome on Android can handle an intent:// URI more reliably for external UPI apps.
+  // Keep the QR code on the standard upi:// link for UPI scanner compatibility.
+  const upiAppLink = upiLink.replace(/^upi:\/\//, "intent://") + "#Intent;scheme=upi;end";
 
   async function copyUpi() {
     try {
@@ -84,7 +87,7 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
 
               {taskId && amount > 0 && (
                 <div style={{ marginTop: 14, display: "grid", gap: 9 }}>
-                  <a href={upiLink} className="nnc-focus" style={{ ...buttonStyle, background: "var(--nnc-gold)", color: "var(--nnc-ink)", textDecoration: "none", boxSizing: "border-box" }}>
+                  <a href={upiAppLink} className="nnc-focus" style={{ ...buttonStyle, background: "var(--nnc-gold)", color: "var(--nnc-ink)", textDecoration: "none", boxSizing: "border-box" }}>
                     <Smartphone size={16} /> Pay ₹{amount} via UPI app
                   </a>
                   {claimed ? (
