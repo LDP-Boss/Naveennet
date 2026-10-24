@@ -71,3 +71,10 @@ body {
   border-radius: 8px;
 }
 
+
+/* On phones, make direct UPI app payment the primary option; keep QR for desktop. */
+@media (max-width: 640px) {
+  .nnc-upi-qr {
+    display: none !important;
+  }
+}
