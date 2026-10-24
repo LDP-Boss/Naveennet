@@ -85,9 +85,13 @@ export async function POST(request) {
       .select("token")
       .like("token", `${baseToken}%`);
     if (tokenCheckErr) throw tokenCheckErr;
-    const taskToken = matches?.some((item) => item.token === baseToken)
-      ? `${baseToken}-${(matches.length || 1) + 1}`
-      : baseToken;
+    const usedTokens = new Set((matches || []).map((item) => item.token));
+    let taskToken = baseToken;
+    if (usedTokens.has(baseToken)) {
+      let suffix = 2;
+      while (usedTokens.has(`${baseToken}-${suffix}`)) suffix += 1;
+      taskToken = `${baseToken}-${suffix}`;
+    }
 
     const { data: task, error: insertErr } = await sb
       .from("tasks")
