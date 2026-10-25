@@ -98,6 +98,8 @@ create table tasks (
   phone text not null,
   service text not null,
   details text not null default '',
+  denial_reason text,
+  customer_hidden boolean not null default false,
   status text not null default 'pending'
     check (status in ('pending', 'accepted', 'denied', 'completed')),
   payment_method text not null default 'counter'
