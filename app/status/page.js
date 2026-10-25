@@ -28,7 +28,7 @@ export default function StatusPage() {
   }
 
   async function handleDeleteTask(taskId) {
-    const confirmed = window.confirm("Delete this completed request? This cannot be undone.");
+    const confirmed = window.confirm("Hide this request from your tracking page? The shop will keep its record.");
     if (!confirmed) return;
 
     try {
@@ -38,11 +38,11 @@ export default function StatusPage() {
         body: JSON.stringify({ taskId, phone: activePhone }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Could not delete this request.");
+      if (!res.ok) throw new Error(data.error || "Could not hide this request.");
       setTasks((prev) => prev.filter((task) => task.id !== taskId));
       setError("");
     } catch (err) {
-      setError(err.message || "Could not delete this request.");
+      setError(err.message || "Could not hide this request.");
     }
   }
 
