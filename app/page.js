@@ -179,7 +179,7 @@ export default function HomePage() {
                     background: "var(--nnc-gold-soft)",
                   }}
                 >
-                  <IndianRupee size={11} /> {confirmTask.payment_status === "paid" ? "Paid" : confirmTask.payment_claimed_at ? "Payment verification pending" : "Payment pending"}
+                  <IndianRupee size={11} /> {confirmTask.payment_status === "paid" ? "Paid" : confirmTask.payment_method === "counter" ? "Unpaid — pay at counter" : confirmTask.payment_claimed_at ? "Verification pending — still unpaid" : "Unpaid"}
                   {confirmTask.payment_amount > 0 ? ` · ₹${confirmTask.payment_amount}` : ""} ·{" "}
                   {confirmTask.payment_method === "upi" ? "UPI" : "Pay at counter"}
                 </span>
