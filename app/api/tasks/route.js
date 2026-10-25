@@ -80,17 +80,37 @@ export async function POST(request) {
         : (serviceWords[0] || "JOB").slice(0, 4)
     ).toUpperCase().slice(0, 6) || "JOB";
     const baseToken = `${nameCode}${phoneCode}-${serviceCode}`;
-    const { data: matches, error: tokenCheckErr } = await sb
+
+    // Use the database sequence for a unique, increasing order number and
+    // append its numeric part to the customer-friendly token.
+    const { data: orderLabel, error: orderErr } = await sb.rpc("next_task_token");
+    if (orderErr || !orderLabel) throw orderErr || new Error("Could not generate an order number.");
+    const orderNumber = String(orderLabel).replace(/^NNC-/i, "");
+    let taskToken = `${baseToken}-${orderNumber}`;
+
+    // Keep the token unique even if an older/manual token already uses it.
+    const { data: tokenMatch, error: tokenCheckErr } = await sb
       .from("tasks")
       .select("token")
-      .like("token", `${baseToken}%`);
+      .eq("token", taskToken)
+      .maybeSingle();
     if (tokenCheckErr) throw tokenCheckErr;
-    const usedTokens = new Set((matches || []).map((item) => item.token));
-    let taskToken = baseToken;
-    if (usedTokens.has(baseToken)) {
-      let suffix = 2;
-      while (usedTokens.has(`${baseToken}-${suffix}`)) suffix += 1;
-      taskToken = `${baseToken}-${suffix}`;
+    if (tokenMatch) {
+      let collisionSuffix = 2;
+      const originalToken = taskToken;
+      while (true) {
+        const { data: collision, error: collisionErr } = await sb
+          .from("tasks")
+          .select("token")
+          .eq("token", `${originalToken}-${collisionSuffix}`)
+          .maybeSingle();
+        if (collisionErr) throw collisionErr;
+        if (!collision) {
+          taskToken = `${originalToken}-${collisionSuffix}`;
+          break;
+        }
+        collisionSuffix += 1;
+      }
     }
 
     const { data: task, error: insertErr } = await sb
@@ -122,5 +142,40 @@ export async function POST(request) {
     return NextResponse.json({ task });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
+
+
+export async function DELETE(request) {
+  try {
+    const body = await request.json();
+    const taskId = (body.taskId || "").trim();
+    const phone = (body.phone || "").replace(/\D/g, "");
+
+    if (!taskId || !phone) {
+      return NextResponse.json({ error: "Task and phone number are required." }, { status: 400 });
+    }
+
+    const sb = supabaseAdmin();
+    const { data: task, error: lookupErr } = await sb
+      .from("tasks")
+      .select("id, phone, status")
+      .eq("id", taskId)
+      .maybeSingle();
+    if (lookupErr) throw lookupErr;
+
+    // Customers may remove only their own completed request.
+    if (!task || task.phone.replace(/\D/g, "") !== phone) {
+      return NextResponse.json({ error: "Request not found for that phone number." }, { status: 404 });
+    }
+    if (task.status !== "completed") {
+      return NextResponse.json({ error: "Only completed requests can be deleted." }, { status: 403 });
+    }
+
+    const { error: deleteErr } = await sb.from("tasks").delete().eq("id", taskId);
+    if (deleteErr) throw deleteErr;
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    return NextResponse.json({ error: err.message || "Could not delete the request." }, { status: 500 });
   }
 }
