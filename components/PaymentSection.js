@@ -97,7 +97,7 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
                   {claimed ? (
                     <div style={{ border: "1px solid var(--nnc-seal)", background: "var(--nnc-seal-soft)", color: "var(--nnc-seal)", borderRadius: 8, padding: "11px 12px", fontSize: 12.5, fontWeight: 700 }}>
                       <Check size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: 5 }} />
-                      Payment verification requested. The shop will confirm after checking the account.
+                      Verification request sent. Status remains unpaid until the shop confirms the UPI credit.
                     </div>
                   ) : (
                     <button type="button" onClick={requestVerification} disabled={claiming} className="nnc-focus" style={{ ...buttonStyle, background: "var(--nnc-ink)", color: "var(--nnc-card)", opacity: claiming ? 0.7 : 1 }}>
@@ -110,7 +110,7 @@ export default function PaymentSection({ amount, serviceName, method, onMethodCh
 
               {claimError && <div style={{ fontSize: 12, color: "var(--nnc-stamp)", marginTop: 10, lineHeight: 1.5 }}>{claimError}</div>}
               <div style={{ fontSize: 11.5, color: "var(--nnc-muted)", marginTop: 12, lineHeight: 1.5 }}>
-                Open your UPI app and complete the payment. After returning here, tap “I've paid”. Your payment stays unconfirmed until the shop verifies the actual credit.
+                Open your UPI app and complete the payment. After returning here, tap “I've paid”. Sending a verification request does not mark the payment as paid; it stays unpaid until the shop confirms the actual UPI credit. Cash/pay-at-counter requests remain unpaid until the owner records payment received.
               </div>
             </div>
           </motion.div>
