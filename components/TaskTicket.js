@@ -41,7 +41,9 @@ export default function TaskTicket({ task, adminControls, onUpdateStatus, onUpda
   const paymentMethod = task.payment_method || "counter";
   const paymentStatus = task.payment_status || "unpaid";
   const isPaid = paymentStatus === "paid";
-  const paymentClaimed = Boolean(task.payment_claimed_at) && !isPaid;
+  // A verification claim is meaningful only for UPI; counter/COD stays unpaid
+  // until the owner explicitly confirms that payment was received.
+  const paymentClaimed = paymentMethod === "upi" && Boolean(task.payment_claimed_at) && !isPaid;
 
   return (
     <motion.div
@@ -92,7 +94,7 @@ export default function TaskTicket({ task, adminControls, onUpdateStatus, onUpda
             background: isPaid ? "var(--nnc-seal-soft)" : "var(--nnc-gold-soft)",
           }}
         >
-          <IndianRupee size={10} /> {isPaid ? "Paid" : paymentClaimed ? "Payment claimed — verify" : "Unpaid"}
+          <IndianRupee size={10} /> {isPaid ? "Paid" : paymentClaimed ? "Verification pending — still unpaid" : paymentMethod === "counter" ? "Unpaid — pay at counter" : "Unpaid"}
           {task.payment_amount > 0 ? ` · ₹${task.payment_amount}` : ""}
         </span>
         <span
