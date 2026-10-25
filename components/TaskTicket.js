@@ -59,6 +59,11 @@ export default function TaskTicket({ task, adminControls, onUpdateStatus, onUpda
           <div style={{ fontSize: 15.5, fontWeight: 700, marginTop: 2 }}>{task.service}</div>
           <div style={{ fontSize: 13, color: "var(--nnc-ink-soft)", marginTop: 2 }}>{task.customer_name} · {task.phone}</div>
           {task.details && <div style={{ fontSize: 12.5, color: "var(--nnc-ink-soft)", marginTop: 6, fontStyle: "italic" }}>&quot;{task.details}&quot;</div>}
+          {task.status === "denied" && task.denial_reason && (
+            <div style={{ marginTop: 10, padding: "9px 11px", borderRadius: 8, border: "1px solid var(--nnc-stamp)", background: "var(--nnc-paper)", color: "var(--nnc-ink)", fontSize: 12.5, lineHeight: 1.5 }}>
+              <strong>Reason for denial:</strong> {task.denial_reason}
+            </div>
+          )}
           <div style={{ fontSize: 11, color: "var(--nnc-muted)", marginTop: 8 }}>Received {fmtTime(task.created_at)}</div>
         </div>
         <motion.span
@@ -163,13 +168,23 @@ export default function TaskTicket({ task, adminControls, onUpdateStatus, onUpda
             <Clock size={13} /> Reopen
           </button>
         )}
-        {adminControls && onUpdatePayment && (
+        {adminControls && onUpdatePayment && paymentClaimed && (
+          <>
+            <button onClick={() => onUpdatePayment(task.id, "paid")} className="nnc-focus" style={actionStyle("var(--nnc-seal)", false)}>
+              <CheckCircle2 size={13} /> Payment received
+            </button>
+            <button onClick={() => onUpdatePayment(task.id, "unpaid")} className="nnc-focus" style={actionStyle("var(--nnc-stamp)", true)}>
+              <X size={13} /> Payment not received
+            </button>
+          </>
+        )}
+        {adminControls && onUpdatePayment && !paymentClaimed && (
           <button
             onClick={() => onUpdatePayment(task.id, isPaid ? "unpaid" : "paid")}
             className="nnc-focus"
             style={actionStyle(isPaid ? "var(--nnc-ink-soft)" : "var(--nnc-gold)", true)}
           >
-            <IndianRupee size={13} /> {isPaid ? "Mark unpaid" : paymentClaimed ? "Confirm payment received" : "Mark paid"}
+            <IndianRupee size={13} /> {isPaid ? "Mark unpaid" : "Mark paid"}
           </button>
         )}
         {adminControls && (
@@ -177,9 +192,9 @@ export default function TaskTicket({ task, adminControls, onUpdateStatus, onUpda
             <Trash2 size={13} /> Delete
           </button>
         )}
-        {!adminControls && task.status === "completed" && onDelete && (
+        {!adminControls && (task.status === "denied" || task.status === "completed") && onDelete && (
           <button onClick={() => onDelete(task.id)} className="nnc-focus" style={actionStyle("var(--nnc-stamp)", true)}>
-            <Trash2 size={13} /> Delete completed request
+            <Trash2 size={13} /> Hide request
           </button>
         )}
       </div>
