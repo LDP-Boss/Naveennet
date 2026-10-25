@@ -27,6 +27,25 @@ export default function StatusPage() {
     }
   }
 
+  async function handleDeleteTask(taskId) {
+    const confirmed = window.confirm("Delete this completed request? This cannot be undone.");
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch("/api/tasks", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ taskId, phone: activePhone }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not delete this request.");
+      setTasks((prev) => prev.filter((task) => task.id !== taskId));
+      setError("");
+    } catch (err) {
+      setError(err.message || "Could not delete this request.");
+    }
+  }
+
   async function fetchServices() {
     try {
       const res = await fetch("/api/services", { cache: "no-store" });
@@ -102,7 +121,7 @@ export default function StatusPage() {
           <AnimatePresence>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {tasks.map((t) => (
-                <TaskTicket key={t.id} task={t} adminControls={false} showTimeline etaText={etaByService[t.service]} />
+                <TaskTicket key={t.id} task={t} adminControls={false} onDelete={handleDeleteTask} showTimeline etaText={etaByService[t.service]} />
               ))}
             </div>
           </AnimatePresence>
