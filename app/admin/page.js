@@ -268,17 +268,38 @@ function AdminDashboard({ onLogout }) {
   }, []);
 
   async function updateStatus(id, status) {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
-    await fetch(`/api/admin/tasks/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
+    let denialReason;
+    if (status === "denied") {
+      denialReason = window.prompt("Why is this request being denied? The customer will see this reason.");
+      if (denialReason === null) return;
+      denialReason = denialReason.trim();
+      if (!denialReason) {
+        showToast("Please enter a reason before denying the request.");
+        return;
+      }
+      if (denialReason.length > 500) {
+        showToast("Denial reason must be 500 characters or fewer.");
+        return;
+      }
+    }
+    const payload = status === "denied" ? { status, denialReason } : { status };
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status, ...(denialReason ? { denial_reason: denialReason } : {}) } : t)));
+    try {
+      const res = await fetch(`/api/admin/tasks/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) showToast(data.error || "Could not update request status.");
+    } catch {
+      showToast("Network error — status change was not saved.");
+    }
     loadTasks();
   }
 
   async function updatePayment(id, paymentStatus) {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, payment_status: paymentStatus } : t)));
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, payment_status: paymentStatus, ...(paymentStatus === "unpaid" ? { payment_claimed_at: null } : {}) } : t)));
     await fetch(`/api/admin/tasks/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
