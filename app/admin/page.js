@@ -173,6 +173,7 @@ function AdminAuth({ needsSetup, onAuthed }) {
 
 function AdminDashboard({ onLogout }) {
   const [tab, setTab] = useState("tasks");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [filter, setFilter] = useState("pending");
   const [tasks, setTasks] = useState([]);
   const [services, setServices] = useState([]);
@@ -499,17 +500,70 @@ function AdminDashboard({ onLogout }) {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ position: "relative" }}>
-            <Bell size={18} color="#B9832A" />
+            <button
+              type="button"
+              aria-label={`Notifications, ${counts.pending} pending requests`}
+              aria-expanded={notificationsOpen}
+              onClick={() => setNotificationsOpen((open) => !open)}
+              className="nnc-focus"
+              style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", width: 30, height: 30, border: "1px solid transparent", borderRadius: 7, background: notificationsOpen ? "#343A40" : "transparent", cursor: "pointer" }}
+            >
+              <Bell size={18} color="#B9832A" />
+              <AnimatePresence>
+                {counts.pending > 0 && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0 }}
+                    style={{ position: "absolute", top: -3, right: -4, background: "#AE3B2E", color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 10, padding: "1px 5px", pointerEvents: "none" }}
+                  >
+                    {counts.pending}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
             <AnimatePresence>
-              {counts.pending > 0 && (
-                <motion.span
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  style={{ position: "absolute", top: -6, right: -8, background: "#AE3B2E", color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 10, padding: "1px 5px" }}
+              {notificationsOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                  style={{ position: "absolute", top: 38, right: 0, width: "min(340px, calc(100vw - 32px))", maxHeight: 360, overflowY: "auto", background: "#FBF9F3", color: "#22262B", border: "1px solid #C9C2AC", borderRadius: 10, boxShadow: "0 12px 32px rgba(0,0,0,0.24)", zIndex: 100, padding: 10 }}
                 >
-                  {counts.pending}
-                </motion.span>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 5px 9px", borderBottom: "1px solid #E2DDCF", marginBottom: 6 }}>
+                    <strong style={{ fontSize: 13 }}>Notifications</strong>
+                    <span style={{ fontSize: 11, color: "#565F66" }}>{counts.pending} pending</span>
+                  </div>
+                  {tasks.filter((task) => task.status === "pending").length === 0 ? (
+                    <div style={{ padding: "18px 8px", textAlign: "center", fontSize: 12.5, color: "#565F66" }}>You’re all caught up. No pending requests.</div>
+                  ) : (
+                    tasks
+                      .filter((task) => task.status === "pending")
+                      .slice()
+                      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+                      .map((task) => (
+                        <button
+                          key={task.id}
+                          type="button"
+                          onClick={() => { setTab("tasks"); setFilter("pending"); setNotificationsOpen(false); }}
+                          className="nnc-focus"
+                          style={{ display: "block", width: "100%", textAlign: "left", border: "none", borderRadius: 7, background: "transparent", padding: "10px 9px", cursor: "pointer", color: "#22262B" }}
+                          onMouseEnter={(e) => { e.currentTarget.style.background = "#F2E6C9"; }}
+                          onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
+                        >
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                            <strong style={{ fontSize: 12.5 }}>{task.token || "New request"}</strong>
+                            <span style={{ fontSize: 10.5, color: "#AE3B2E", fontWeight: 700 }}>PENDING</span>
+                          </div>
+                          <div style={{ fontSize: 12, marginTop: 3 }}>{task.customer_name || "Customer"} · {task.service || "Service"}</div>
+                          <div style={{ fontSize: 10.5, color: "#8A8F94", marginTop: 3 }}>{new Date(task.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</div>
+                        </button>
+                      ))
+                  )}
+                  <button type="button" onClick={() => { setTab("tasks"); setFilter("pending"); setNotificationsOpen(false); }} className="nnc-focus" style={{ width: "100%", marginTop: 5, border: "1px solid #C9C2AC", borderRadius: 7, background: "#22262B", color: "#FBF9F3", padding: "8px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+                    View pending requests
+                  </button>
+                </motion.div>
               )}
             </AnimatePresence>
           </div>
