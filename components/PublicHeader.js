@@ -1,5 +1,6 @@
 "use client";
-import { Phone, MessageCircle, Mail, MapPin, Printer } from "lucide-react";
+import Link from "next/link";
+import { Phone, MessageCircle, Mail, MapPin, Printer, ClipboardList } from "lucide-react";
 import { motion } from "framer-motion";
 import { useShopSettings } from "@/components/SettingsProvider";
 
@@ -56,6 +57,29 @@ export default function PublicHeader() {
           <a href={`mailto:${settings.email}`} className="nnc-focus" style={contactLinkStyle}>
             <Mail size={13} /> {settings.email}
           </a>
+        </div>
+
+        <div style={{ marginTop: 16 }}>
+          <Link
+            href="/status"
+            className="nnc-focus"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+              background: "var(--nnc-gold)",
+              color: "var(--nnc-ink)",
+              textDecoration: "none",
+              borderRadius: 9,
+              padding: "10px 15px",
+              fontSize: 13.5,
+              fontWeight: 800,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.16)",
+            }}
+          >
+            <ClipboardList size={16} /> Track My Order
+          </Link>
         </div>
       </div>
     </motion.div>
