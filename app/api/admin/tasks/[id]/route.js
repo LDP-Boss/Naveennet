@@ -23,6 +23,18 @@ export async function PATCH(request, { params }) {
         return NextResponse.json({ error: "Invalid status." }, { status: 400 });
       }
       patch.status = body.status;
+      if (body.status === "denied") {
+        const denialReason = typeof body.denialReason === "string" ? body.denialReason.trim() : "";
+        if (!denialReason) {
+          return NextResponse.json({ error: "Please enter a reason before denying this request." }, { status: 400 });
+        }
+        if (denialReason.length > 500) {
+          return NextResponse.json({ error: "Denial reason must be 500 characters or fewer." }, { status: 400 });
+        }
+        patch.denial_reason = denialReason;
+      } else if (body.status === "pending" || body.status === "accepted" || body.status === "completed") {
+        patch.denial_reason = null;
+      }
     }
 
     if (body.paymentStatus !== undefined) {
@@ -30,6 +42,8 @@ export async function PATCH(request, { params }) {
         return NextResponse.json({ error: "Invalid payment status." }, { status: 400 });
       }
       patch.payment_status = body.paymentStatus;
+      // If the owner confirms payment was not received, clear the customer's unverified claim.
+      if (body.paymentStatus === "unpaid") patch.payment_claimed_at = null;
     }
 
     if (Object.keys(patch).length === 0) {
