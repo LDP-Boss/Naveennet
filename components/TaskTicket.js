@@ -177,6 +177,11 @@ export default function TaskTicket({ task, adminControls, onUpdateStatus, onUpda
             <Trash2 size={13} /> Delete
           </button>
         )}
+        {!adminControls && task.status === "completed" && onDelete && (
+          <button onClick={() => onDelete(task.id)} className="nnc-focus" style={actionStyle("var(--nnc-stamp)", true)}>
+            <Trash2 size={13} /> Delete completed request
+          </button>
+        )}
       </div>
     </motion.div>
   );
