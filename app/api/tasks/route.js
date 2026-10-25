@@ -18,6 +18,7 @@ export async function GET(request) {
       .from("tasks")
       .select("*")
       .eq("phone", phone)
+      .eq("customer_hidden", false)
       .order("created_at", { ascending: false });
     if (error) throw error;
     return NextResponse.json({ tasks: data });
@@ -159,21 +160,24 @@ export async function DELETE(request) {
     const sb = supabaseAdmin();
     const { data: task, error: lookupErr } = await sb
       .from("tasks")
-      .select("id, phone, status")
+      .select("id, phone, status, customer_hidden")
       .eq("id", taskId)
       .maybeSingle();
     if (lookupErr) throw lookupErr;
 
-    // Customers may remove only their own completed request.
+    // Customers can hide only their own denied/completed requests. The owner keeps the record.
     if (!task || task.phone.replace(/\D/g, "") !== phone) {
       return NextResponse.json({ error: "Request not found for that phone number." }, { status: 404 });
     }
-    if (task.status !== "completed") {
-      return NextResponse.json({ error: "Only completed requests can be deleted." }, { status: 403 });
+    if (task.customer_hidden) {
+      return NextResponse.json({ ok: true });
+    }
+    if (task.status !== "denied" && task.status !== "completed") {
+      return NextResponse.json({ error: "Only denied or completed requests can be hidden." }, { status: 403 });
     }
 
-    const { error: deleteErr } = await sb.from("tasks").delete().eq("id", taskId);
-    if (deleteErr) throw deleteErr;
+    const { error: hideErr } = await sb.from("tasks").update({ customer_hidden: true }).eq("id", taskId);
+    if (hideErr) throw hideErr;
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json({ error: err.message || "Could not delete the request." }, { status: 500 });
